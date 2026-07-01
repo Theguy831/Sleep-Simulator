@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleep Simulator</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #6366f1;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="time"] {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            background-color: #0f172a;
+            color: var(--text-main);
+            font-size: 18px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: center;
+        }
+
+        input[type="time"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        .calc-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-bottom: 24px;
+        }
+
+        .calc-btn:active {
+            opacity: 0.9;
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .result-card {
+            background-color: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .result-card.recommended {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .result-card .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .result-card.recommended .tag {
+            background-color: var(--success);
+            color: #0f172a;
+        }
+
+        .result-card.standard .tag {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .result-time {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .result-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.5;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>🛏️ Sleep Simulator</h1>
+            <p>Optimize your bedtime based on your morning alarm</p>
+        </header>
+
+        <div class="input-group">
+            <label for="alarmTime">Set Work Alarm Time</label>
+            <input type="time" id="alarmTime" value="06:00">
+        </div>
+
+        <button class="calc-btn" onclick="calculateSleepTimes()">Calculate Bedtime</button>
+
+        <div class="results-container" id="results">
+            <div class="result-card recommended">
+                <span class="tag">Your Target Goal</span>
+                <div class="result-time" id="targetTime">--:--</div>
+                <div class="result-desc">Provides exactly 6 hours of sleep (4 full cycles)</div>
+            </div>
+
+            <div class="result-card standard">
+                <span class="tag">Healthy Alternative</span>
+                <div class="result-time" id="healthyTime">--:--</div>
+                <div class="result-desc">Provides 7.5 hours of sleep (5 full cycles)</div>
+            </div>
+
+            <p class="note">⚠️ Both calculations include a 15-minute buffer to allow your body to fall asleep naturally.</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateSleepTimes() {
+            const alarmInput = document.getElementById('alarmTime').value;
+            if (!alarmInput) return;
+
+            const [hours, minutes] = alarmInput.split(':').map(Number);
+            
+            // Set up base date object matching today's date at the alarm hour
+            const alarmDate = new Date();
+            alarmDate.setHours(hours, minutes, 0, 0);
+
+            // Target Option: 6 hours of sleep + 15 min buffer = 6 hrs 15 mins total layout time
+            const targetBedtime = new Date(alarmDate.getTime() - (6 * 60 + 15) * 60 * 1000);
+            
+            // Healthy Alternative: 7.5 hours of sleep + 15 min buffer = 7 hrs 45 mins total layout time
+            const healthyBedtime = new Date(alarmDate.getTime() - (7 * 60 + 45) * 60 * 1000);
+
+            // Format times to localized strings
+            document.getElementById('targetTime').innerText = formatTime(targetBedtime);
+            document.getElementById('healthyTime').innerText = formatTime(healthyBedtime);
+
+            // Reveal results area
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function formatTime(dateObj) {
+            let hours = dateObj.getHours();
+            let minutes = dateObj.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            hours = hours % 12;
+            hours = hours ? hours : 12; // Handle midnight (0) as 12
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            
+            return `${hours}:${minutes} ${ampm}`;
+        }
+    </script>
+</body>
+</html>
