@@ -1,238 +1,378 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Find your perfect bedtime based on your morning alarm, built around natural 90-minute sleep cycles." />
     <title>Sleep Simulator</title>
     <style>
-        :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --accent-color: #6366f1;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --success: #10b981;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 16px;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            background-color: var(--card-bg);
-            border-radius: 24px;
-            padding: 24px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-
-        header h1 {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        header p {
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .input-group {
-            margin-bottom: 24px;
-        }
-
-        label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        input[type="time"] {
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            border: 2px solid #334155;
-            background-color: #0f172a;
-            color: var(--text-main);
-            font-size: 18px;
-            font-weight: 600;
-            outline: none;
-            transition: border-color 0.2s;
-            text-align: center;
-        }
-
-        input[type="time"]:focus {
-            border-color: var(--accent-color);
-        }
-
-        .calc-btn {
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            border: none;
-            background-color: var(--accent-color);
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s;
-            margin-bottom: 24px;
-        }
-
-        .calc-btn:active {
-            opacity: 0.9;
-        }
-
-        .results-container {
-            display: none;
-        }
-
-        .result-card {
-            background-color: rgba(99, 102, 241, 0.1);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
-        .result-card.recommended {
-            background-color: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-        }
-
-        .result-card .tag {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-        }
-
-        .result-card.recommended .tag {
-            background-color: var(--success);
-            color: #0f172a;
-        }
-
-        .result-card.standard .tag {
-            background-color: var(--accent-color);
-            color: white;
-        }
-
-        .result-time {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-
-        .result-desc {
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        .note {
-            font-size: 12px;
-            color: var(--text-muted);
-            text-align: center;
-            line-height: 1.5;
-            margin-top: 16px;
-        }
+      :root {
+        --night-950: #070b1a;
+        --night-900: #0c1226;
+        --night-800: #131c3a;
+        --night-700: #1c2850;
+        --night-600: #283668;
+        --moon-400: #93b4ff;
+        --moon-300: #b9cbff;
+        --aurora-400: #5eead4;
+        --aurora-500: #2dd4bf;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        background: radial-gradient(ellipse at top, #131c3a 0%, #0c1226 45%, #070b1a 100%);
+        background-attachment: fixed;
+        -webkit-font-smoothing: antialiased;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: #fff;
+      }
+      .starfield {
+        position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+      }
+      .star {
+        position: absolute; border-radius: 50%; background: #fff;
+        animation: twinkle 3s ease-in-out infinite;
+      }
+      .glow-orb {
+        position: absolute; border-radius: 50%; opacity: .18; filter: blur(60px);
+      }
+      @keyframes twinkle {
+        0%,100% { opacity: .2; }
+        50% { opacity: 1; }
+      }
+      @keyframes float-slow {
+        0%,100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-12px) rotate(2deg); }
+      }
+      @keyframes fade-up {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .container {
+        position: relative; z-index: 1;
+        max-width: 448px; margin: 0 auto;
+        min-height: 100vh;
+        display: flex; flex-direction: column; justify-content: center;
+        padding: 40px 20px;
+      }
+      /* Moon */
+      .moon-wrap {
+        display: flex; justify-content: center; margin-bottom: 24px;
+        pointer-events: none;
+      }
+      .moon-float { position: relative; animation: float-slow 6s ease-in-out infinite; }
+      .moon-glow {
+        position: absolute; inset: 0; border-radius: 50%;
+        background: var(--aurora-500); opacity: .3; filter: blur(16px);
+      }
+      .moon {
+        position: relative;
+        width: 64px; height: 64px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.1);
+        background: linear-gradient(135deg, var(--night-700), var(--night-900));
+        box-shadow: 0 0 40px -8px rgba(45,212,191,.4);
+      }
+      .moon svg { color: var(--aurora-400); }
+      /* Header */
+      header { text-align: center; margin-bottom: 32px; }
+      h1 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+      header p { font-size: 14px; color: rgba(255,255,255,.5); margin-top: 8px; line-height: 1.5; }
+      /* Form */
+      label {
+        display: block; font-size: 11px; font-weight: 600;
+        text-transform: uppercase; letter-spacing: .05em;
+        color: rgba(255,255,255,.4); margin-bottom: 8px;
+      }
+      .input-wrap { position: relative; }
+      .input-wrap svg {
+        position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+        color: rgba(255,255,255,.4); pointer-events: none;
+      }
+      input[type="time"] {
+        width: 100%;
+        border: 1px solid rgba(255,255,255,.1);
+        background: rgba(19,28,58,.6);
+        border-radius: 16px;
+        padding: 16px 16px 16px 48px;
+        text-align: center;
+        font-size: 18px; font-weight: 600;
+        color: #fff;
+        outline: none;
+        transition: all .2s;
+        color-scheme: dark;
+      }
+      input[type="time"]:focus {
+        border-color: rgba(94,234,212,.6);
+        background: var(--night-800);
+        box-shadow: 0 0 24px -8px rgba(45,212,191,.5);
+      }
+      button {
+        width: 100%; margin-top: 16px;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        background: linear-gradient(to right, var(--aurora-500), var(--moon-400));
+        color: var(--night-950);
+        border: none; border-radius: 16px;
+        padding: 16px;
+        font-size: 16px; font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+      }
+      button:hover { box-shadow: 0 8px 30px -6px rgba(45,212,191,.6); }
+      button:active { transform: scale(.98); }
+      button svg { transition: transform .2s; }
+      button:hover svg { transform: translateX(4px); }
+      /* Placeholder */
+      .placeholder {
+        border: 1px dashed rgba(255,255,255,.1);
+        background: rgba(255,255,255,.02);
+        border-radius: 16px;
+        padding: 32px;
+        text-align: center;
+      }
+      .placeholder svg { color: rgba(255,255,255,.2); margin: 0 auto 12px; display: block; }
+      .placeholder p { font-size: 14px; color: rgba(255,255,255,.4); }
+      /* Results */
+      .results { display: flex; flex-direction: column; gap: 12px; }
+      .card {
+        border-radius: 16px; padding: 20px;
+        backdrop-filter: blur(4px);
+        transition: transform .3s;
+        animation: fade-up .6s cubic-bezier(.22,1,.36,1) both;
+      }
+      .card:hover { transform: scale(1.015); }
+      .card.target {
+        border: 1px solid rgba(94,234,212,.4);
+        background: rgba(45,212,191,.1);
+        box-shadow: 0 0 30px -8px rgba(45,212,191,.5);
+      }
+      .card.healthy {
+        border: 1px solid rgba(147,180,255,.3);
+        background: rgba(147,180,255,.05);
+        box-shadow: 0 0 24px -12px rgba(147,180,255,.4);
+      }
+      .card.power {
+        border: 1px solid rgba(255,255,255,.1);
+        background: rgba(255,255,255,.05);
+      }
+      .card-row {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      }
+      .card-left { display: flex; align-items: center; gap: 12px; }
+      .icon-badge {
+        width: 40px; height: 40px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 12px; flex-shrink: 0;
+      }
+      .icon-badge.target { background: var(--aurora-500); color: var(--night-950); }
+      .icon-badge.healthy { background: var(--moon-400); color: var(--night-950); }
+      .icon-badge.power { background: rgba(255,255,255,.15); color: #fff; }
+      .tag {
+        display: inline-block; border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 10px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .05em;
+      }
+      .tag.target { background: var(--aurora-500); color: var(--night-950); }
+      .tag.healthy { background: var(--moon-400); color: var(--night-950); }
+      .tag.power { background: rgba(255,255,255,.15); color: #fff; }
+      .card-title { font-size: 14px; font-weight: 600; color: #fff; margin-top: 4px; }
+      .best-badge {
+        display: flex; align-items: center; gap: 4px;
+        font-size: 10px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .05em;
+        color: var(--aurora-400);
+      }
+      .time-row {
+        display: flex; align-items: flex-end; justify-content: space-between;
+        margin-top: 16px;
+      }
+      .time-value {
+        font-size: 30px; font-weight: 700; letter-spacing: -.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      .tagline { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
+      .sleep-label { text-align: right; }
+      .sleep-label-top { font-size: 12px; color: rgba(255,255,255,.4); }
+      .sleep-label-val { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.8); }
+      .footnote {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        margin-top: 20px;
+        border: 1px solid rgba(255,255,255,.05);
+        background: rgba(255,255,255,.03);
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 12px; color: rgba(255,255,255,.4);
+        text-align: center;
+      }
+      .footnote svg { flex-shrink: 0; }
     </style>
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
 </head>
-<body>
+  <body>
+    <div class="starfield" id="starfield"></div>
 
-    <div class="app-container">
-        <header>
-            <h1>🛏️ Sleep Simulator</h1>
-            <p>Optimize your bedtime based on your morning alarm</p>
-        </header>
-
-        <div class="input-group">
-            <label for="alarmTime">Set Work Alarm Time</label>
-            <input type="time" id="alarmTime" value="06:00">
+    <main class="container">
+      <!-- Floating moon -->
+      <div class="moon-wrap">
+        <div class="moon-float">
+          <div class="moon-glow"></div>
+          <div class="moon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </div>
         </div>
+      </div>
 
-        <button class="calc-btn" onclick="calculateSleepTimes()">Calculate Bedtime</button>
+      <header>
+        <h1>Sleep Simulator</h1>
+        <p>Find the perfect bedtime based on your morning alarm. Built around natural 90-minute sleep cycles.</p>
+      </header>
 
-        <div class="results-container" id="results">
-            <div class="result-card recommended">
-                <span class="tag">Your Target Goal</span>
-                <div class="result-time" id="targetTime">--:--</div>
-                <div class="result-desc">Provides exactly 6 hours of sleep (4 full cycles)</div>
-            </div>
-
-            <div class="result-card standard">
-                <span class="tag">Healthy Alternative</span>
-                <div class="result-time" id="healthyTime">--:--</div>
-                <div class="result-desc">Provides 7.5 hours of sleep (5 full cycles)</div>
-            </div>
-
-            <p class="note">⚠️ Both calculations include a 15-minute buffer to allow your body to fall asleep naturally.</p>
+      <form id="form">
+        <label for="alarmTime">Work Alarm Time</label>
+        <div class="input-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/>
+          </svg>
+          <input type="time" id="alarmTime" value="06:00" />
         </div>
-    </div>
+        <button type="submit">
+          Calculate Bedtime
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </button>
+      </form>
+
+      <div id="output">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <p>Set your alarm and tap calculate to see recommended bedtimes.</p>
+        </div>
+      </div>
+    </main>
 
     <script>
-        function calculateSleepTimes() {
-            const alarmInput = document.getElementById('alarmTime').value;
-            if (!alarmInput) return;
+      (function () {
+        "use strict";
+        var BUFFER = 15;
 
-            const [hours, minutes] = alarmInput.split(':').map(Number);
-            
-            // Set up base date object matching today's date at the alarm hour
-            const alarmDate = new Date();
-            alarmDate.setHours(hours, minutes, 0, 0);
+        var OPTIONS = [
+          { id: "target", label: "Your Target Goal", cycles: 4, sleepHours: 6,
+            total: 6 * 60 + BUFFER, tone: "target",
+            tagline: "6 hours of sleep — 4 full sleep cycles", icon: "zap" },
+          { id: "healthy", label: "Healthy Alternative", cycles: 5, sleepHours: 7.5,
+            total: 7 * 60 + 45, tone: "healthy",
+            tagline: "7.5 hours of sleep — 5 full sleep cycles", icon: "sunrise" },
+          { id: "power", label: "Power Nap Recovery", cycles: 3, sleepHours: 4.5,
+            total: 4 * 60 + 45, tone: "power",
+            tagline: "4.5 hours of sleep — 3 full sleep cycles", icon: "moon" }
+        ];
 
-            // Target Option: 6 hours of sleep + 15 min buffer = 6 hrs 15 mins total layout time
-            const targetBedtime = new Date(alarmDate.getTime() - (6 * 60 + 15) * 60 * 1000);
-            
-            // Healthy Alternative: 7.5 hours of sleep + 15 min buffer = 7 hrs 45 mins total layout time
-            const healthyBedtime = new Date(alarmDate.getTime() - (7 * 60 + 45) * 60 * 1000);
+        var ICONS = {
+          zap: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9-9a1 1 0 0 1 1.78.63L14 9h5.56a2 2 0 0 1 1.94 2.5l-2.2 8A2 2 0 0 1 17.56 22H6a2 2 0 0 1-2-2z"/></svg>',
+          sunrise: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>',
+          moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+          sparkles: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .962 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.962 0z"/></svg>',
+          clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
+        };
 
-            // Format times to localized strings
-            document.getElementById('targetTime').innerText = formatTime(targetBedtime);
-            document.getElementById('healthyTime').innerText = formatTime(healthyBedtime);
-
-            // Reveal results area
-            document.getElementById('results').style.display = 'block';
+        function formatTime(totalMin) {
+          var n = ((totalMin % 1440) + 1440) % 1440;
+          var h = Math.floor(n / 60);
+          var m = Math.round(n % 60);
+          var ampm = h >= 12 ? "PM" : "AM";
+          h = h % 12;
+          if (h === 0) h = 12;
+          return h + ":" + (m < 10 ? "0" + m : m) + " " + ampm;
         }
 
-        function formatTime(dateObj) {
-            let hours = dateObj.getHours();
-            let minutes = dateObj.getMinutes();
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            
-            hours = hours % 12;
-            hours = hours ? hours : 12; // Handle midnight (0) as 12
-            minutes = minutes < 10 ? '0' + minutes : minutes;
-            
-            return `${hours}:${minutes} ${ampm}`;
+        function buildStars() {
+          var sf = document.getElementById("starfield");
+          for (var i = 0; i < 40; i++) {
+            var s = document.createElement("span");
+            s.className = "star";
+            var size = Math.random() * 2 + 1;
+            s.style.top = (Math.random() * 100) + "%";
+            s.style.left = (Math.random() * 100) + "%";
+            s.style.width = size + "px";
+            s.style.height = size + "px";
+            s.style.animationDelay = (Math.random() * 3) + "s";
+            s.style.animationDuration = (Math.random() * 2 + 2) + "s";
+            sf.appendChild(s);
+          }
+          // glow orbs
+          var g1 = document.createElement("div");
+          g1.className = "glow-orb";
+          g1.style.cssText = "top:8%;right:12%;width:220px;height:220px;background:radial-gradient(circle,#2dd4bf,transparent 70%);";
+          sf.appendChild(g1);
+          var g2 = document.createElement("div");
+          g2.className = "glow-orb";
+          g2.style.cssText = "bottom:10%;left:8%;width:260px;height:260px;background:radial-gradient(circle,#93b4ff,transparent 70%);opacity:.12;";
+          sf.appendChild(g2);
         }
+
+        function renderResults(alarm) {
+          var parts = alarm.split(":");
+          var h = parseInt(parts[0], 10);
+          var m = parseInt(parts[1], 10);
+          if (isNaN(h) || isNaN(m)) return;
+          var alarmMin = h * 60 + m;
+          var alarmDisplay = formatTime(alarmMin);
+          var out = document.getElementById("output");
+          var html = '<div class="results">';
+          OPTIONS.forEach(function (opt, i) {
+            var bedtime = alarmMin - opt.total;
+            var time = formatTime(bedtime);
+            var sleepLabel = opt.sleepHours + "h";
+            var bestBadge = i === 0
+              ? '<span class="best-badge">' + ICONS.sparkles + ' Best</span>'
+              : '';
+            html += '<div class="card ' + opt.tone + '" style="animation-delay:' + (i * 90) + 'ms">' +
+              '<div class="card-row">' +
+                '<div class="card-left">' +
+                  '<div class="icon-badge ' + opt.tone + '">' + ICONS[opt.icon] + '</div>' +
+                  '<div>' +
+                    '<span class="tag ' + opt.tone + '">' + opt.cycles + ' cycles</span>' +
+                    '<div class="card-title">' + opt.label + '</div>' +
+                  '</div>' +
+                '</div>' +
+                bestBadge +
+              '</div>' +
+              '<div class="time-row">' +
+                '<div>' +
+                  '<div class="time-value">' + time + '</div>' +
+                  '<div class="tagline">' + opt.tagline + '</div>' +
+                '</div>' +
+                '<div class="sleep-label">' +
+                  '<div class="sleep-label-top">Sleep</div>' +
+                  '<div class="sleep-label-val">' + sleepLabel + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          });
+          html += '<div class="footnote">' + ICONS.clock +
+            '<span>Wake at ' + alarmDisplay + ' · all times include a ' + BUFFER + '-min buffer to fall asleep</span>' +
+          '</div></div>';
+          out.innerHTML = html;
+        }
+
+        buildStars();
+
+        document.getElementById("form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var alarm = document.getElementById("alarmTime").value;
+          renderResults(alarm);
+        });
+      })();
     </script>
-</body>
-</html>
+  </body>
+        </html>
+                
